@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quick Chat</title>
+  <meta name="description" content="Message any number on WhatsApp without saving it as a contact.">
+  <meta name="theme-color" content="#eef3ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a16" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-title" content="Quick Chat">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Who do you want to message?</h1>
+
+    <form id="form" novalidate>
+      <label for="number">Phone number</label>
+      <div class="number">
+        <div class="country">
+          <span id="code" aria-hidden="true"></span>
+          <select id="country" aria-label="Default country"></select>
+        </div>
+        <input id="number" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="go" dir="ltr"
+               aria-describedby="status" autofocus>
+      </div>
+      <p id="status" role="status"></p>
+
+      <label for="message">Message <span>(optional)</span></label>
+      <textarea id="message" rows="3" dir="auto"></textarea>
+
+      <button type="submit">Open in WhatsApp</button>
+      <p id="fallback" hidden>WhatsApp didn’t open? <a id="web" target="_blank" rel="noopener">Use the web link</a></p>
+    </form>
+
+    <section id="recent" hidden>
+      <header>
+        <h2>Recent</h2>
+        <button type="button" id="clear">Clear</button>
+      </header>
+      <ul id="list"></ul>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
