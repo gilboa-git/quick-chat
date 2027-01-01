@@ -17,8 +17,34 @@ export const COUNTRIES = Object.fromEntries(
 
 // Digits dialled before a national number that are dropped in international format.
 const TRUNK = { HU: '06', RU: '8', KZ: '8' };
+// Countries sharing a calling code: the one to show for it.
+const MAIN = { 1: 'US', 7: 'RU' };
 // Here a leading 0 is part of the number itself.
 const KEEPS_ZERO = new Set(['IT', 'SM', 'CI', 'GA', 'CG', 'BJ']);
+
+/**
+ * Split a number that starts with + or 00 into its country and the rest.
+ * Returns null when it has no such prefix, or the country code is unknown or incomplete.
+ * `current` is kept when it shares the calling code (e.g. Canada for +1).
+ */
+export function splitInternational(input, current) {
+  const match = input.match(/^[^\d+]*(?:\+|00)(.*)$/s);
+  if (!match) return null;
+  const rest = match[1].replace(/^\D+/, '');
+  for (let length = 1; length <= 3; length++) {
+    // The code's digits may be spaced out, as in "+9 72".
+    const prefix = rest.match(new RegExp(`^(?:\\d[^\\d(]*){${length}}`))?.[0];
+    if (!prefix) return null;
+    const code = prefix.replace(/\D/g, '');
+    const country = COUNTRIES[current] === code ? current
+      : MAIN[code] ?? Object.keys(COUNTRIES).find((iso) => COUNTRIES[iso] === code);
+    if (country) {
+      const national = rest.slice(prefix.length).replace(/^\(0\)\s*/, '').replace(/\D+$/, '');
+      return { country, national };
+    }
+  }
+  return null;
+}
 
 /**
  * Turn whatever was typed or pasted into full international digits (no "+").
@@ -36,11 +62,11 @@ export function toInternational(input, country) {
     full = text.replace(/\(0\)/g, '').replace(/\D/g, '');
   } else if (digits.startsWith('00')) {
     full = digits.slice(2);
-  } else if (code && digits.startsWith(code) && digits.length >= (country === 'BR' ? 12 : 11)) {
-    full = digits; // already has the country code, just no "+"
+  } else if (code && country === 'IL' && digits.startsWith(code) && digits.length >= 11) {
+    full = digits; // 972... without the +; Israeli numbers are never this long themselves
   } else {
     if (!code || digits.length < 5) return null;
-    const trunk = TRUNK[country] ?? '0';
+    const trunk = code === '1' ? '1' : TRUNK[country] ?? '0';
     // Russia/Kazakhstan: only an 11-digit number has the 8 prefix (8 also starts area codes).
     const hasTrunk = digits.startsWith(trunk) && !KEEPS_ZERO.has(country) &&
       (trunk !== '8' || digits.length === 11);
